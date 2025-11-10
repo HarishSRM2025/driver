@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rydmate - Driver Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: hidden;
+        }
+
+        :root {
+            --primary-red: #e63946;
+            --primary-red-dark: #c72938;
+            --dark-blue: #2b2d42;
+            --dark-blue-darker: #1a1b2e;
+            --white: #ffffff;
+            --black: #1a1a1a;
+            --gray-light: #fafafa;
+            --gray-medium: #e8e8e8;
+            --gray-dark: #666666;
+            --gray-border: #f5f5f5;
+            --yellow-star: #fbbf24;
+            --red-light-bg: #fff5f6;
+            --red-lighter-bg: #ffe8e9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gray-light);
+            color: var(--black);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: var(--dark-blue-darker);
+            color: var(--white);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 60px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: none;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .online-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.95rem;
+        }
+        @media screen and (max-width : 768px) {
+            .online-toggle span,.driver-details{
+                display: none;
+            }
+            .chart-header{
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--gray-dark);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #10b981;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary-red);
+            color: var(--white);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .driver-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .driver-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .driver-details {
+            text-align: right;
+        }
+
+        .driver-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .driver-id {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--white);
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            padding: 1.5rem 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--gray-dark);
+            font-weight: 500;
+        }
+
+        .sidebar-item:hover {
+            background: var(--gray-border);
+        }
+
+        .sidebar-item.active {
+            background: var(--primary-red);
+            color: var(--white);
+            border-left: 4px solid var(--primary-red-dark);
+        }
+
+        .sidebar-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--primary-red);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            margin-top: 60px;
+            padding: 2rem;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-red-dark) 100%);
+            padding: 1.8rem;
+            border-radius: 16px;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .stat-card.blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .stat-card.purple {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chart-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+
+        .chart-filters {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--gray-medium);
+            background: var(--white);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            color: var(--gray-dark);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-red);
+            color: var(--white);
+            border-color: var(--primary-red);
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .rides-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .rides-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .new-ride-badge {
+            background: var(--primary-red);
+            color: var(--white);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ride-card {
+            background: var(--gray-border);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .ride-card:hover {
+            border-color: var(--primary-red);
+            box-shadow: 0 4px 12px rgba(230, 57, 70, 0.15);
+        }
+
+        .ride-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .ride-customer {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .customer-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary-red);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .customer-details h4 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .ride-time {
+            font-size: 0.85rem;
+            color: var(--gray-dark);
+        }
+
+        .ride-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-red);
+        }
+
+        .ride-locations {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            padding-left: 1rem;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+        }
+
+        .location-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-top: 5px;
+            position: relative;
+        }
+
+        .location-marker::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 12px;
+            width: 2px;
+            height: 20px;
+            background: var(--gray-medium);
+        }
+
+        .location-item:last-child .location-marker::before {
+            display: none;
+        }
+
+        .location-marker.pickup {
+            background: var(--primary-red);
+        }
+
+        .location-marker.dropoff {
+            background: var(--dark-blue);
+        }
+
+        .location-text {
+            flex: 1;
+            color: var(--gray-dark);
+            font-size: 0.95rem;
+        }
+
+        .ride-footer {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--gray-medium);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-accept {
+            background: var(--primary-red);
+            color: var(--white);
+        }
+
+        .btn-accept:hover {
+            background: var(--primary-red-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-view {
+            background: var(--gray-medium);
+            color: var(--dark-blue);
+        }
+
+        .btn-view:hover {
+            background: var(--dark-blue);
+            color: var(--white);
+        }
+
+        /* My Trips Section */
+        .trips-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .trip-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--gray-medium);
+            transition: all 0.3s;
+        }
+
+        .trip-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .trip-status {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .trip-status.completed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .trip-status.ongoing {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .trip-status.cancelled {
+            background: var(--red-lighter-bg);
+            color: var(--primary-red);
+        }
+
+        /* Earnings Section */
+        .earnings-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .earnings-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-red);
+        }
+
+        .earnings-card h3 {
+            color: var(--gray-dark);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .earnings-card .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+
+        .transaction-list {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--red-light-bg);
+            color: var(--primary-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            color: var(--primary-red);
+        }
+
+        /* Profile Section */
+        .profile-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        .profile-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-red);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-rating {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--yellow-star);
+            margin: 1rem 0;
+        }
+
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .profile-stat {
+            text-align: center;
+            padding: 1rem;
+            background: var(--gray-border);
+            border-radius: 8px;
+        }
+
+        .profile-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+
+        .profile-stat-label {
+            font-size: 0.85rem;
+            color: var(--gray-dark);
+            margin-top: 0.3rem;
+        }
+
+        .profile-details {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        .detail-label {
+            color: var(--gray-dark);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--dark-blue);
+        }
+
+        /* Settings Section */
+        .settings-container {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .settings-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+        }
+
+        .settings-card h3 {
+            color: var(--dark-blue);
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--gray-border);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .setting-info p {
+            font-size: 0.85rem;
+            color: var(--gray-dark);
+        }
+
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--gray-medium);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .switch.active {
+            background: var(--primary-red);
+        }
+
+        .switch-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .switch.active .switch-slider {
+            transform: translateX(24px);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .earnings-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-btn {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+                z-index: 200;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="menu-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="navbar-brand">Rydmate</div>
+        </div>
+        <div class="navbar-right">
+            <div class="online-toggle">
+                <span>Online</span>
+                <div class="toggle-switch active" id="statusToggle" onclick="toggleStatus()">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+            <div class="notification-icon">
+                <a href="#rides-section" style="text-decoration: none;color: #fff;"><i class="fas fa-bell"></i>
+                <span class="notification-badge">3</span></a>
+            </div>
+            <div class="driver-info">
+                <div class="driver-details">
+                    <div class="driver-name">John Driver</div>
+                    <div class="driver-id">ID: DRV-2584</div>
+                </div>
+                <div class="driver-avatar">JD</div>
+            </div>
+        </div>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li class="sidebar-item active" onclick="showSection('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </li>
+            <li class="sidebar-item" onclick="showSection('trips')">
+                <i class="fas fa-car"></i>
+                <span>My Trips</span>
+            </li>
+            <li class="sidebar-item" onclick="showSection('earnings')">
+                <i class="fas fa-wallet"></i>
+                <span>Earnings</span>
+            </li>
+            <li class="sidebar-item" onclick="showSection('history')">
+                <i class="fas fa-history"></i>
+                <span>Ride History</span>
+            </li>
+            <li class="sidebar-item" onclick="showSection('profile')">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </li>
+            <li class="sidebar-item" onclick="showSection('settings')">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </li>
+        </ul>
+        <button class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </button>
+    </aside>
+
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section active">
+            <h1 class="page-title">Driver Dashboard</h1>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">Today's Trips</div>
+                        <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                    </div>
+                    <div class="stat-value">12</div>
+                </div>
+
+                <div class="stat-card green">
+                    <div class="stat-header">
+                        <div class="stat-label">Today's Earnings</div>
+                        <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                    </div>
+                    <div class="stat-value">₹2,450</div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-header">
+                        <div class="stat-label">Hours Online</div>
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    </div>
+                    <div class="stat-value">8.5h</div>
+                </div>
+
+                <div class="stat-card purple">
+                    <div class="stat-header">
+                        <div class="stat-label">Rating</div>
+                        <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    </div>
+                    <div class="stat-value">4.8</div>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h2 class="chart-title">Monthly Earnings</h2>
+                    <div class="chart-filters">
+                        <button class="filter-btn">Week</button>
+                        <button class="filter-btn active">Month</button>
+                        <button class="filter-btn">Year</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="earningsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="rides-section" id="rides-section">
+                <div class="rides-header">
+                    <h2 class="chart-title">New Ride Requests</h2>
+                    <div class="new-ride-badge">
+                        <span>3</span>
+                        <span>New</span>
+                    </div>
+                </div>
+
+                <div class="ride-card">
+                    <div class="ride-header">
+                        <div class="ride-customer">
+                            <div class="customer-avatar">SK</div>
+                            <div class="customer-details">
+                                <h4>Sarah Kumar</h4>
+                                <div class="ride-time"><i class="far fa-clock"></i> 2 mins ago</div>
+                            </div>
+                        </div>
+                        <div class="ride-amount">₹450</div>
+                    </div>
+                    <div class="ride-locations">
+                        <div class="location-item">
+                            <div class="location-marker pickup"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> MG Road, Bangalore</div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-marker dropoff"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Electronic City, Bangalore</div>
+                        </div>
+                    </div>
+                    <div class="ride-footer">
+                        <button class="action-btn btn-view">View Details</button>
+                        <button class="action-btn btn-accept">Accept Ride</button>
+                    </div>
+                </div>
+
+                <div class="ride-card">
+                    <div class="ride-header">
+                        <div class="ride-customer">
+                            <div class="customer-avatar">RP</div>
+                            <div class="customer-details">
+                                <h4>Raj Patel</h4>
+                                <div class="ride-time"><i class="far fa-clock"></i> 5 mins ago</div>
+                            </div>
+                        </div>
+                        <div class="ride-amount">₹280</div>
+                    </div>
+                    <div class="ride-locations">
+                        <div class="location-item">
+                            <div class="location-marker pickup"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Koramangala, Bangalore</div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-marker dropoff"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Indiranagar, Bangalore</div>
+                        </div>
+                    </div>
+                    <div class="ride-footer">
+                        <button class="action-btn btn-view">View Details</button>
+                        <button class="action-btn btn-accept">Accept Ride</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Trips Section -->
+        <div id="trips" class="section">
+            <h1 class="page-title">My Trips</h1>
+
+            <div class="trips-grid">
+                <div class="trip-card">
+                    <span class="trip-status ongoing">Ongoing</span>
+                    <div class="ride-header">
+                        <div class="ride-customer">
+                            <div class="customer-avatar">AM</div>
+                            <div class="customer-details">
+                                <h4>Anil Mehta</h4>
+                                <div class="ride-time"><i class="far fa-clock"></i> Started 15 mins ago</div>
+                            </div>
+                        </div>
+                        <div class="ride-amount">₹320</div>
+                    </div>
+                    <div class="ride-locations">
+                        <div class="location-item">
+                            <div class="location-marker pickup"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Whitefield, Bangalore</div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-marker dropoff"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Marathahalli, Bangalore</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-card">
+                    <span class="trip-status completed">Completed</span>
+                    <div class="ride-header">
+                        <div class="ride-customer">
+                            <div class="customer-avatar">PM</div>
+                            <div class="customer-details">
+                                <h4>Priya Malhotra</h4>
+                                <div class="ride-time"><i class="far fa-calendar"></i> Today, 10:30 AM</div>
+                            </div>
+                        </div>
+                        <div class="ride-amount">₹550</div>
+                    </div>
+                    <div class="ride-locations">
+                        <div class="location-item">
+                            <div class="location-marker pickup"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> HSR Layout, Bangalore</div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-marker dropoff"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Kempegowda Airport, Bangalore</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-card">
+                    <span class="trip-status completed">Completed</span>
+                    <div class="ride-header">
+                        <div class="ride-customer">
+                            <div class="customer-avatar">VS</div>
+                            <div class="customer-details">
+                                <h4>Vikram Singh</h4>
+                                <div class="ride-time"><i class="far fa-calendar"></i> Today, 8:15 AM</div>
+                            </div>
+                        </div>
+                        <div class="ride-amount">₹180</div>
+                    </div>
+                    <div class="ride-locations">
+                        <div class="location-item">
+                            <div class="location-marker pickup"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> BTM Layout, Bangalore</div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-marker dropoff"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Jayanagar, Bangalore</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trip-card">
+                    <span class="trip-status cancelled">Cancelled</span>
+                    <div class="ride-header">
+                        <div class="ride-customer">
+                            <div class="customer-avatar">RK</div>
+                            <div class="customer-details">
+                                <h4>Rahul Kumar</h4>
+                                <div class="ride-time"><i class="far fa-calendar"></i> Today, 7:45 AM</div>
+                            </div>
+                        </div>
+                        <div class="ride-amount" style="text-decoration: line-through; opacity: 0.6;">₹220</div>
+                    </div>
+                    <div class="ride-locations">
+                        <div class="location-item">
+                            <div class="location-marker pickup"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Malleshwaram, Bangalore</div>
+                        </div>
+                        <div class="location-item">
+                            <div class="location-marker dropoff"></div>
+                            <div class="location-text"><i class="fas fa-map-marker-alt"></i> Rajajinagar, Bangalore</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Earnings Section -->
+        <div id="earnings" class="section">
+            <h1 class="page-title">Earnings</h1>
+
+            <div class="earnings-cards">
+                <div class="earnings-card">
+                    <h3><i class="fas fa-calendar-day"></i> Today's Earnings</h3>
+                    <div class="amount">₹2,450</div>
+                </div>
+                <div class="earnings-card" style="border-left-color: #10b981;">
+                    <h3><i class="fas fa-calendar-week"></i> This Week</h3>
+                    <div class="amount">₹12,800</div>
+                </div>
+                <div class="earnings-card" style="border-left-color: #3b82f6;">
+                    <h3><i class="fas fa-calendar-alt"></i> This Month</h3>
+                    <div class="amount">₹48,500</div>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h2 class="chart-title">Earnings Overview</h2>
+                    <div class="chart-filters">
+                        <button class="filter-btn">Week</button>
+                        <button class="filter-btn active">Month</button>
+                        <button class="filter-btn">Year</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="earningsChart2"></canvas>
+                </div>
+            </div>
+
+            <div class="transaction-list">
+                <h2 class="chart-title" style="margin-bottom: 1.5rem;">Recent Transactions</h2>
+                
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div>
+                            <h4>Ride Payment</h4>
+                            <p style="color: var(--gray-dark); font-size: 0.85rem;">Trip #RIDE-001 - Sarah Kumar</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="transaction-amount">+₹450</div>
+                        <p style="color: var(--gray-dark); font-size: 0.85rem; text-align: right;">2 hours ago</p>
+                    </div>
+                </div>
+
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div>
+                            <h4>Ride Payment</h4>
+                            <p style="color: var(--gray-dark); font-size: 0.85rem;">Trip #RIDE-002 - Priya Malhotra</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="transaction-amount">+₹550</div>
+                        <p style="color: var(--gray-dark); font-size: 0.85rem; text-align: right;">4 hours ago</p>
+                    </div>
+                </div>
+
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon" style="background: #d1fae5; color: #059669;">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <div>
+                            <h4>Bonus Earned</h4>
+                            <p style="color: var(--gray-dark); font-size: 0.85rem;">Daily completion bonus</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="transaction-amount" style="color: #059669;">+₹200</div>
+                        <p style="color: var(--gray-dark); font-size: 0.85rem; text-align: right;">Yesterday</p>
+                    </div>
+                </div>
+
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div>
+                            <h4>Ride Payment</h4>
+                            <p style="color: var(--gray-dark); font-size: 0.85rem;">Trip #RIDE-003 - Vikram Singh</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="transaction-amount">+₹180</div>
+                        <p style="color: var(--gray-dark); font-size: 0.85rem; text-align: right;">Yesterday</p>
+                    </div>
+                </div>
+
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-icon" style="background: #dbeafe; color: #2563eb;">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div>
+                            <h4>Withdrawal</h4>
+                            <p style="color: var(--gray-dark); font-size: 0.85rem;">Bank transfer to ICICI ***4567</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="transaction-amount" style="color: #2563eb;">-₹5,000</div>
+                        <p style="color: var(--gray-dark); font-size: 0.85rem; text-align: right;">2 days ago</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ride History Section -->
+        <div id="history" class="section">
+            <h1 class="page-title">Ride History</h1>
+
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h2 class="chart-title">All Trips</h2>
+                    <div class="chart-filters">
+                        <button class="filter-btn active">All</button>
+                        <button class="filter-btn">Completed</button>
+                        <button class="filter-btn">Cancelled</button>
+                    </div>
+                </div>
+
+                <div class="trips-grid" style="margin-top: 1.5rem;">
+                    <div class="trip-card">
+                        <span class="trip-status completed">Completed</span>
+                        <div class="ride-header">
+                            <div class="ride-customer">
+                                <div class="customer-avatar">SK</div>
+                                <div class="customer-details">
+                                    <h4>Sarah Kumar</h4>
+                                    <div class="ride-time"><i class="far fa-calendar"></i> Nov 10, 2025 - 2:30 PM</div>
+                                </div>
+                            </div>
+                            <div class="ride-amount">₹450</div>
+                        </div>
+                        <div class="ride-locations">
+                            <div class="location-item">
+                                <div class="location-marker pickup"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> MG Road, Bangalore</div>
+                            </div>
+                            <div class="location-item">
+                                <div class="location-marker dropoff"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> Electronic City, Bangalore</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-medium); display: flex; justify-content: space-between;">
+                            <span style="color: var(--gray-dark);"><i class="fas fa-route"></i> 15.2 km</span>
+                            <span style="color: var(--gray-dark);"><i class="far fa-clock"></i> 35 mins</span>
+                            <span style="color: var(--yellow-star);"><i class="fas fa-star"></i> 5.0</span>
+                        </div>
+                    </div>
+
+                    <div class="trip-card">
+                        <span class="trip-status completed">Completed</span>
+                        <div class="ride-header">
+                            <div class="ride-customer">
+                                <div class="customer-avatar">PM</div>
+                                <div class="customer-details">
+                                    <h4>Priya Malhotra</h4>
+                                    <div class="ride-time"><i class="far fa-calendar"></i> Nov 10, 2025 - 10:30 AM</div>
+                                </div>
+                            </div>
+                            <div class="ride-amount">₹550</div>
+                        </div>
+                        <div class="ride-locations">
+                            <div class="location-item">
+                                <div class="location-marker pickup"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> HSR Layout, Bangalore</div>
+                            </div>
+                            <div class="location-item">
+                                <div class="location-marker dropoff"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> Kempegowda Airport, Bangalore</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-medium); display: flex; justify-content: space-between;">
+                            <span style="color: var(--gray-dark);"><i class="fas fa-route"></i> 28.5 km</span>
+                            <span style="color: var(--gray-dark);"><i class="far fa-clock"></i> 45 mins</span>
+                            <span style="color: var(--yellow-star);"><i class="fas fa-star"></i> 4.8</span>
+                        </div>
+                    </div>
+
+                    <div class="trip-card">
+                        <span class="trip-status completed">Completed</span>
+                        <div class="ride-header">
+                            <div class="ride-customer">
+                                <div class="customer-avatar">VS</div>
+                                <div class="customer-details">
+                                    <h4>Vikram Singh</h4>
+                                    <div class="ride-time"><i class="far fa-calendar"></i> Nov 10, 2025 - 8:15 AM</div>
+                                </div>
+                            </div>
+                            <div class="ride-amount">₹180</div>
+                        </div>
+                        <div class="ride-locations">
+                            <div class="location-item">
+                                <div class="location-marker pickup"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> BTM Layout, Bangalore</div>
+                            </div>
+                            <div class="location-item">
+                                <div class="location-marker dropoff"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> Jayanagar, Bangalore</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-medium); display: flex; justify-content: space-between;">
+                            <span style="color: var(--gray-dark);"><i class="fas fa-route"></i> 6.8 km</span>
+                            <span style="color: var(--gray-dark);"><i class="far fa-clock"></i> 20 mins</span>
+                            <span style="color: var(--yellow-star);"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                    </div>
+
+                    <div class="trip-card">
+                        <span class="trip-status cancelled">Cancelled</span>
+                        <div class="ride-header">
+                            <div class="ride-customer">
+                                <div class="customer-avatar">RK</div>
+                                <div class="customer-details">
+                                    <h4>Rahul Kumar</h4>
+                                    <div class="ride-time"><i class="far fa-calendar"></i> Nov 10, 2025 - 7:45 AM</div>
+                                </div>
+                            </div>
+                            <div class="ride-amount" style="text-decoration: line-through; opacity: 0.6;">₹220</div>
+                        </div>
+                        <div class="ride-locations">
+                            <div class="location-item">
+                                <div class="location-marker pickup"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> Malleshwaram, Bangalore</div>
+                            </div>
+                            <div class="location-item">
+                                <div class="location-marker dropoff"></div>
+                                <div class="location-text"><i class="fas fa-map-marker-alt"></i> Rajajinagar, Bangalore</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-medium);">
+                            <span style="color: var(--primary-red);"><i class="fas fa-times-circle"></i> Cancelled by rider</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile" class="section">
+            <h1 class="page-title">Profile</h1>
+
+            <div class="profile-container">
+                <div class="profile-card">
+                    <div class="profile-avatar-large">JD</div>
+                    <h2>John Driver</h2>
+                    <p style="color: var(--gray-dark); margin: 0.5rem 0;">ID: DRV-2584</p>
+                    <div class="profile-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                        <span style="color: var(--dark-blue); margin-left: 0.5rem; font-weight: bold;">4.8</span>
+                    </div>
+
+                    <div class="profile-stats-grid">
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">1,247</div>
+                            <div class="profile-stat-label">Total Trips</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">98%</div>
+                            <div class="profile-stat-label">Acceptance</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">₹1.2L</div>
+                            <div class="profile-stat-label">Total Earned</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value">2.5yr</div>
+                            <div class="profile-stat-label">Experience</div>
+                        </div>
+                    </div>
+
+                    <button class="action-btn btn-accept" style="width: 100%; margin-top: 1.5rem;">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </button>
+                </div>
+
+                <div class="profile-details">
+                    <h3 style="color: var(--dark-blue); margin-bottom: 1.5rem; font-size: 1.3rem;">Personal Information</h3>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-user"></i> Full Name</span>
+                        <span class="detail-value">John Driver</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-envelope"></i> Email</span>
+                        <span class="detail-value">john.driver@rydmate.com</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-phone"></i> Phone</span>
+                        <span class="detail-value">+91 98765 43210</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-calendar"></i> Date of Birth</span>
+                        <span class="detail-value">15 March, 1990</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-map-marker-alt"></i> Address</span>
+                        <span class="detail-value">Koramangala, Bangalore</span>
+                    </div>
+
+                    <h3 style="color: var(--dark-blue); margin: 2rem 0 1.5rem; font-size: 1.3rem;">Vehicle Information</h3>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-car"></i> Vehicle Model</span>
+                        <span class="detail-value">Honda City 2020</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-id-card"></i> Vehicle Number</span>
+                        <span class="detail-value">KA 01 AB 1234</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-palette"></i> Vehicle Color</span>
+                        <span class="detail-value">Silver</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-certificate"></i> License Number</span>
+                        <span class="detail-value">KA0120200012345</span>
+                    </div>
+                    <div class="detail-row" style="border-bottom: none;">
+                        <span class="detail-label"><i class="fas fa-calendar-check"></i> License Expiry</span>
+                        <span class="detail-value">15 March, 2028</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="section">
+            <h1 class="page-title">Settings</h1>
+
+            <div class="settings-container">
+                <div class="settings-card">
+                    <h3><i class="fas fa-bell"></i> Notifications</h3>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Ride Requests</h4>
+                            <p>Get notified when new ride requests come in</p>
+                        </div>
+                        <div class="switch active" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Earnings Updates</h4>
+                            <p>Receive notifications about your earnings</p>
+                        </div>
+                        <div class="switch active" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Promotional Offers</h4>
+                            <p>Get updates about bonuses and incentives</p>
+                        </div>
+                        <div class="switch" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <h3><i class="fas fa-shield-alt"></i> Privacy & Security</h3>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Share Location</h4>
+                            <p>Allow passengers to track your location during rides</p>
+                        </div>
+                        <div class="switch active" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Two-Factor Authentication</h4>
+                            <p>Add an extra layer of security to your account</p>
+                        </div>
+                        <div class="switch" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Show Phone Number</h4>
+                            <p>Display your phone number to passengers</p>
+                        </div>
+                        <div class="switch active" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <h3><i class="fas fa-cog"></i> Preferences</h3>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Auto Accept Rides</h4>
+                            <p>Automatically accept rides matching your preferences</p>
+                        </div>
+                        <div class="switch" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Navigation Voice</h4>
+                            <p>Enable voice guidance during trips</p>
+                        </div>
+                        <div class="switch active" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Dark Mode</h4>
+                            <p>Switch to dark theme for better night visibility</p>
+                        </div>
+                        <div class="switch" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <h3><i class="fas fa-credit-card"></i> Payment Settings</h3>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Bank Account</h4>
+                            <p>ICICI Bank - Account ending in 4567</p>
+                        </div>
+                        <button class="action-btn btn-view" style="padding: 0.5rem 1rem;">
+                            <i class="fas fa-edit"></i> Change
+                        </button>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>Auto Withdrawal</h4>
+                            <p>Automatically transfer earnings to your bank account</p>
+                        </div>
+                        <div class="switch active" onclick="this.classList.toggle('active')">
+                            <div class="switch-slider"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item" style="border-bottom: none;">
+                        <div class="setting-info">
+                            <h4>Withdrawal Threshold</h4>
+                            <p>Minimum balance: ₹1,000</p>
+                        </div>
+                        <button class="action-btn btn-view" style="padding: 0.5rem 1rem;">
+                            <i class="fas fa-edit"></i> Change
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function toggleStatus() {
+            const toggle = document.getElementById('statusToggle');
+            toggle.classList.toggle('active');
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.sidebar-item').classList.add('active');
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+       // CHART 1
+        const ctx = document.getElementById('earningsChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(230, 57, 70, 0.3)');
+        gradient.addColorStop(1, 'rgba(230, 57, 70, 0.05)');
+
+        // CHART 2
+        const ctx2 = document.getElementById('earningsChart2').getContext('2d');
+        const gradient2 = ctx2.createLinearGradient(0, 0, 0, 300);
+        gradient2.addColorStop(0, 'rgba(230, 57, 70, 0.3)');
+        gradient2.addColorStop(1, 'rgba(230, 57, 70, 0.05)');
+
+        // DATA SETS
+        const chartData = {
+            week: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                values: [1200, 1500, 1300, 1700, 1900, 1600, 2200]
+            },
+            month: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                values: [8000, 9200, 10800, 10500]
+            },
+            year: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                values: [32000, 34000, 41000, 38000, 45000, 47000, 50000, 52000, 49000, 46000, 43000, 48000]
+            }
+        };
+
+        // INITIAL CHART 1
+        let earningsChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartData.month.labels,
+                datasets: [{
+                    label: 'Earnings',
+                    data: chartData.month.values,
+                    borderColor: '#e63946',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#e63946',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }},
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: value => '₹' + value.toLocaleString()
+                        },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // INITIAL CHART 2
+        let earningsChart2 = new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: chartData.month.labels,
+                datasets: [{
+                    label: 'Earnings',
+                    data: chartData.month.values,
+                    borderColor: '#e63946',
+                    backgroundColor: gradient2,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#e63946',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }},
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: value => '₹' + value.toLocaleString()
+                        },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // UPDATE CHART FUNCTIONS
+        function updateChart(type) {
+            earningsChart.data.labels = chartData[type].labels;
+            earningsChart.data.datasets[0].data = chartData[type].values;
+            earningsChart.update();
+        }
+
+        function updateChart2(type) {
+            earningsChart2.data.labels = chartData[type].labels;
+            earningsChart2.data.datasets[0].data = chartData[type].values;
+            earningsChart2.update();
+        }
+
+        // BUTTON CLICK EVENT
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                buttons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const selected = btn.textContent.toLowerCase();
+                updateChart(selected);
+                updateChart2(selected);
+            });
+        });
+    </script>
+</body>
+</html>
